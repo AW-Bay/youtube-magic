@@ -27,6 +27,7 @@ import { Filters, Options } from '../types';
 export default class Filter {
   watchedFilterEnabled = true;
   membersOnlyFilterEnabled = false;
+  minWatchedPercentage = 0;
   videoNumbersAreShown = false;
   hiddenVideos = new Set();
   youTube = new YouTube();
@@ -43,11 +44,16 @@ export default class Filter {
 
   cleanUpProcedures: (() => void)[] = [];
 
-  public constructor(filters: Filters, options: Options) {
+  public constructor(
+    filters: Filters,
+    options: Options,
+    minWatchedPercentage: number,
+  ) {
     const { watched, membersOnly } = filters;
     const { videoNumbersAreShown } = options;
     this.watchedFilterEnabled = watched;
     this.membersOnlyFilterEnabled = membersOnly;
+    this.minWatchedPercentage = minWatchedPercentage;
     this.videoNumbersAreShown = videoNumbersAreShown;
 
     this.addPersistentYtNavigateFinishEventListener();
@@ -185,7 +191,12 @@ export default class Filter {
    * @param element - can be a video element, or an element inside a video if detected by Mutation Observer. The element and its children are checked recursively for the presence of elements that indicate the video should get hidden, based on the enabled filters
    */
   private shouldHideVideo(element: HTMLElement) {
-    if (this.watchedFilterEnabled && this.element.hasProgressBar(element)) {
+    const watchedPercentage = this.element.getWatchedPercentage(element);
+    const isWatchedEnough =
+      watchedPercentage !== undefined &&
+      watchedPercentage >= this.minWatchedPercentage;
+
+    if (this.watchedFilterEnabled && isWatchedEnough) {
       return true;
     }
 
@@ -308,6 +319,16 @@ export default class Filter {
 
       this.watchedFilterEnabled = filters.newValue.watched;
       this.membersOnlyFilterEnabled = filters.newValue.membersOnly;
+
+      void this.filterLoadedVideos();
+    });
+
+    addBrowserStorageListener('onChanged', async (changes: StateChanges) => {
+      const { minWatchedPercentage } = changes;
+
+      if (!(minWatchedPercentage && (await isActiveTab()))) return;
+
+      this.minWatchedPercentage = minWatchedPercentage.newValue;
 
       void this.filterLoadedVideos();
     });

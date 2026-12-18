@@ -138,8 +138,17 @@ export default class Element {
     });
   }
 
-  public hasProgressBar(element: HTMLElement) {
-    return !!Dom.find(element, selectors.progressBar);
+  /**
+   * returns the watched percentage read from the progress bar's inline `width` style (e.g. `width: 42%`), or `undefined` if the video has no progress bar
+   */
+  public getWatchedPercentage(element: HTMLElement) {
+    const progressBar = Dom.find(element, selectors.progressBar);
+
+    if (!(progressBar instanceof HTMLElement)) {
+      return;
+    }
+
+    return parseFloat(progressBar.style.width);
   }
 
   public hasMembersOnlyBadge(element: HTMLElement) {

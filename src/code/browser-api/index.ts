@@ -25,6 +25,8 @@ const initialOptions = {
   videoNumbersAreShown: false,
 };
 
+const initialMinWatchedPercentage = 0;
+
 async function init() {
   const state = await loadState();
 
@@ -39,6 +41,11 @@ async function init() {
 
   if (!state.options) {
     state.options = initialOptions;
+    void setState(state);
+  }
+
+  if (state.minWatchedPercentage === undefined) {
+    state.minWatchedPercentage = initialMinWatchedPercentage;
     void setState(state);
   }
 }
@@ -85,6 +92,14 @@ export async function toggleOption(optionName: ViewOptionNames) {
   return setState({
     options: { ...options, [optionName]: !options[optionName] },
   });
+}
+
+export async function loadMinWatchedPercentage() {
+  return (await loadState()).minWatchedPercentage;
+}
+
+export function updateMinWatchedPercentage(minWatchedPercentage: number) {
+  return setState({ minWatchedPercentage });
 }
 
 export async function loadVideoCount() {

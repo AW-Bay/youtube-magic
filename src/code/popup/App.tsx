@@ -5,6 +5,8 @@ import { FilterNames, ViewOptionNames } from '../types';
 import { useVideoCounts } from './hooks/useVideoCounts';
 import { useFilters } from './hooks/useFilters';
 import { useOptions } from './hooks/useOptions';
+import { useMinWatchedPercentage } from './hooks/useMinWatchedPercentage';
+import { MinWatchedPercentage } from './MinWatchedPercentage';
 import { useExtensionIsEnabled } from './hooks/useExtensionIsEnabled';
 import { useExtensionCanRun } from './hooks/useExtensionCanRun';
 
@@ -24,6 +26,8 @@ const App = () => {
   const { videoCount, hiddenVideoCount } = useVideoCounts();
   const { filterSelect, handleFiltersChange } = useFilters();
   const { optionSelect, handleOptionsChange } = useOptions();
+  const { minWatchedPercentage, handleMinWatchedPercentageChange } =
+    useMinWatchedPercentage();
 
   if (!extensionCanRunOnPageType) {
     return (
@@ -67,6 +71,11 @@ const App = () => {
             heading="Filters"
             itemsConfig={filtersConfig}
             handleSelectChange={handleFiltersChange}
+          />
+          <MinWatchedPercentage
+            minWatchedPercentage={minWatchedPercentage}
+            disabled={!filterSelect.watched}
+            handleChange={handleMinWatchedPercentageChange}
           />
           <Options
             heading="Options"

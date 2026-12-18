@@ -76,4 +76,35 @@
   &__select-item {
     margin-top: 0.3rem;
   }
+
+  &__range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+
+    input[type='range'] {
+      width: 9.6rem;
+      margin: 0;
+      accent-color: $redDefaultColor;
+      cursor: pointer;
+
+      &:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+
+    &:has(input:disabled) {
+      color: rgba($textColor, 0.4);
+    }
+  }
+
+  /* reserves the width of "100%" so the popup width stays the same while dragging */
+  &__range-value {
+    margin-left: auto;
+    min-width: 4ch;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
 }

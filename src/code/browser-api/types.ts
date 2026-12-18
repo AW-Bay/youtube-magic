@@ -6,6 +6,7 @@ export interface State {
   extensionIsEnabled: boolean | undefined;
   filters: Filters;
   options: Options;
+  minWatchedPercentage: number;
   videoCount: number | undefined;
   hiddenVideoCount: number | undefined;
 }
