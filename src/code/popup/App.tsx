@@ -1,23 +1,21 @@
 import { useState } from 'react';
 import Options from './Options';
 import { VideoCount } from './VideoCount';
-import { FilterNames, ViewOptionNames } from '../types';
+import { FilterNames } from '../types';
 import { useVideoCounts } from './hooks/useVideoCounts';
 import { useFilters } from './hooks/useFilters';
-import { useOptions } from './hooks/useOptions';
 import { useMinWatchedPercentage } from './hooks/useMinWatchedPercentage';
 import { MinWatchedPercentage } from './MinWatchedPercentage';
 import { useExtensionIsEnabled } from './hooks/useExtensionIsEnabled';
 import { useExtensionCanRun } from './hooks/useExtensionCanRun';
 
 export interface SelectItemConfig {
-  name: FilterNames | ViewOptionNames;
+  name: FilterNames;
   checked: boolean;
   title: string;
 }
 
 const { Watched, MembersOnly } = FilterNames;
-const { VideoNumbersAreShown } = ViewOptionNames;
 
 const App = () => {
   useState(false);
@@ -25,7 +23,6 @@ const App = () => {
   const { extensionIsEnabled, handleExtensionToggle } = useExtensionIsEnabled();
   const { videoCount, hiddenVideoCount } = useVideoCounts();
   const { filterSelect, handleFiltersChange } = useFilters();
-  const { optionSelect, handleOptionsChange } = useOptions();
   const { minWatchedPercentage, handleMinWatchedPercentageChange } =
     useMinWatchedPercentage();
 
@@ -49,13 +46,6 @@ const App = () => {
       title: 'Members Only',
     },
   ];
-  const optionsConfig: SelectItemConfig[] = [
-    {
-      name: VideoNumbersAreShown,
-      checked: optionSelect.videoNumbersAreShown,
-      title: 'Video Numbers',
-    },
-  ];
 
   return (
     <>
@@ -76,11 +66,6 @@ const App = () => {
             minWatchedPercentage={minWatchedPercentage}
             disabled={!filterSelect.watched}
             handleChange={handleMinWatchedPercentageChange}
-          />
-          <Options
-            heading="Options"
-            itemsConfig={optionsConfig}
-            handleSelectChange={handleOptionsChange}
           />
           <VideoCount
             videoCount={videoCount}

@@ -35,10 +35,6 @@ export default [
         preventAssignment: true,
       }),
       isProduction && terser,
-      getSass({
-        output: path.join(outputDir, 'code', 'content', 'styles.css'),
-        isProduction,
-      }),
     ],
   },
   {

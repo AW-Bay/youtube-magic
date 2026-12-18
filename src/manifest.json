@@ -10,8 +10,7 @@
   "content_scripts": [
     {
       "matches": ["*://*.youtube.com/*"],
-      "js": ["code/content/index.js"],
-      "css": ["code/content/styles.css"]
+      "js": ["code/content/index.js"]
     }
   ],
   "icons": {

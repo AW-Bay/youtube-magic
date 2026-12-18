@@ -9,7 +9,7 @@ import {
   UpdateProperties,
 } from './types';
 import YouTube from '../utils/youtube';
-import { FilterNames, ViewOptionNames } from '../types';
+import { FilterNames } from '../types';
 import Tab = browser.tabs.Tab;
 
 const youTube = new YouTube();
@@ -19,10 +19,6 @@ const initialExtensionIsEnabled = true;
 const initialFilters = {
   watched: true,
   membersOnly: false,
-};
-
-const initialOptions = {
-  videoNumbersAreShown: false,
 };
 
 const initialMinWatchedPercentage = 0;
@@ -36,11 +32,6 @@ async function init() {
 
   if (!state.filters) {
     state.filters = initialFilters;
-    void setState(state);
-  }
-
-  if (!state.options) {
-    state.options = initialOptions;
     void setState(state);
   }
 
@@ -79,18 +70,6 @@ export async function toggleFilter(filterName: FilterNames) {
 
   return setState({
     filters: { ...filters, [filterName]: !filters[filterName] },
-  });
-}
-
-export async function loadOptions() {
-  return (await loadState()).options;
-}
-
-export async function toggleOption(optionName: ViewOptionNames) {
-  const { options } = await loadState();
-
-  return setState({
-    options: { ...options, [optionName]: !options[optionName] },
   });
 }
 

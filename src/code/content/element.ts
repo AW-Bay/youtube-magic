@@ -5,13 +5,6 @@ import { selectors } from './selectors';
 import Dom from './dom';
 
 export default class Element {
-  private static videoNumberTemplate: HTMLElement = (() => {
-    const template = document.createElement('span');
-    template.classList.add(selectors.videoNumberClass);
-
-    return template;
-  })();
-
   private youTubePageType: YouTubePageTypes | undefined;
   public contents: HTMLElement | null = null;
 
@@ -181,49 +174,5 @@ export default class Element {
         typeof node.matches === 'function' &&
         node.matches(selectors.chips),
     );
-  }
-
-  private removeNumberFromVideo(video: HTMLElement) {
-    video.classList.remove(selectors.numberedVideoClass);
-
-    const numberElementToRemove = video.querySelector(
-      `.${selectors.videoNumberClass}`,
-    );
-
-    if (numberElementToRemove) {
-      numberElementToRemove.remove();
-      return true;
-    } else {
-      return false;
-    }
-  }
-
-  private appendNumberToVideo(video: HTMLElement, no: number) {
-    const numberElement = Element.videoNumberTemplate.cloneNode(
-      true,
-    ) as HTMLElement;
-    numberElement.textContent = String(no);
-    video.classList.add(selectors.numberedVideoClass);
-    video.appendChild(numberElement);
-  }
-
-  /* element with class `video-number` is excluded from event dispatch in mutation observer */
-  public numberVideos() {
-    this.visibleVideos.forEach((video, i) => {
-      this.removeNumberFromVideo(video);
-      this.appendNumberToVideo(video, i + 1);
-    });
-  }
-
-  public unNumberVideos() {
-    let removedNumberElementCount = 0;
-
-    this.visibleVideos.forEach((video) => {
-      if (this.removeNumberFromVideo(video)) {
-        removedNumberElementCount++;
-      }
-    });
-
-    return removedNumberElementCount;
   }
 }

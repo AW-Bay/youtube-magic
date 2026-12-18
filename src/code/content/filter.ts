@@ -22,13 +22,12 @@ import { debounce } from '../utils';
 import { selectors } from './selectors';
 import YouTube from '../utils/youtube';
 import Dom from './dom';
-import { Filters, Options } from '../types';
+import { Filters } from '../types';
 
 export default class Filter {
   watchedFilterEnabled = true;
   membersOnlyFilterEnabled = false;
   minWatchedPercentage = 0;
-  videoNumbersAreShown = false;
   hiddenVideos = new Set();
   youTube = new YouTube();
   element = new Element();
@@ -36,25 +35,14 @@ export default class Filter {
     void updateVideoCount(this.element.videoCount);
     void updateHiddenVideoCount(this.element.hiddenVideoCount);
   }, 100);
-  numberVideos = debounce(async () => {
-    if (this.videoNumbersAreShown && (await isExtensionEnabled())) {
-      this.element.numberVideos();
-    }
-  }, 100);
 
   cleanUpProcedures: (() => void)[] = [];
 
-  public constructor(
-    filters: Filters,
-    options: Options,
-    minWatchedPercentage: number,
-  ) {
+  public constructor(filters: Filters, minWatchedPercentage: number) {
     const { watched, membersOnly } = filters;
-    const { videoNumbersAreShown } = options;
     this.watchedFilterEnabled = watched;
     this.membersOnlyFilterEnabled = membersOnly;
     this.minWatchedPercentage = minWatchedPercentage;
-    this.videoNumbersAreShown = videoNumbersAreShown;
 
     this.addPersistentYtNavigateFinishEventListener();
     this.listenForMessageFromBackground();
@@ -94,22 +82,12 @@ export default class Filter {
     this.addNonPersistentChipsListener();
     this.addNonPersistentResizeEventListener();
 
-    this.cleanUpProcedures.push(
-      () => {
-        console.info(
-          `Cleared the Set of ${this.hiddenVideos.size} hidden video elements`,
-        );
-        this.hiddenVideos.clear();
-      },
-      () => {
-        if (contents) {
-          const unNumberedVideoCount = this.element.unNumberVideos();
-          console.info(
-            `Removed ${unNumberedVideoCount} ${selectors.videoNumberClass} elements from the DOM`,
-          );
-        }
-      },
-    );
+    this.cleanUpProcedures.push(() => {
+      console.info(
+        `Cleared the Set of ${this.hiddenVideos.size} hidden video elements`,
+      );
+      this.hiddenVideos.clear();
+    });
 
     void this.filterLoadedVideos();
   }
@@ -127,7 +105,6 @@ export default class Filter {
     const handler: EmittedNodeEventHandler = (event) => {
       this.processNode(event.detail, videoElementTagName);
       this.updateVideoCount();
-      this.numberVideos();
     };
 
     const eventBus = new EventTarget();
@@ -141,9 +118,7 @@ export default class Filter {
       eventBus.removeEventListener(...args);
     });
 
-    const observer: Observer = new Observer(contents, eventBus, [
-      `.${selectors.videoNumberClass}`,
-    ]);
+    const observer: Observer = new Observer(contents, eventBus);
     observer.activate();
     this.cleanUpProcedures.push(() => {
       observer.deactivate();
@@ -231,10 +206,6 @@ export default class Filter {
     }
 
     this.updateVideoCount();
-
-    if (extensionIsEnabled && this.videoNumbersAreShown) {
-      this.element.numberVideos();
-    }
   }
 
   private addNonPersistentChipsListener() {
@@ -331,20 +302,6 @@ export default class Filter {
       this.minWatchedPercentage = minWatchedPercentage.newValue;
 
       void this.filterLoadedVideos();
-    });
-
-    addBrowserStorageListener('onChanged', async (changes: StateChanges) => {
-      const { options } = changes;
-
-      if (!(options && (await isActiveTab()))) return;
-
-      this.videoNumbersAreShown = options.newValue.videoNumbersAreShown;
-
-      if (this.videoNumbersAreShown) {
-        this.element.numberVideos();
-      } else {
-        this.element.unNumberVideos();
-      }
     });
   }
 

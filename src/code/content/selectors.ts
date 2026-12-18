@@ -24,12 +24,7 @@ const membersOnlyBadge = [
 
 const chipsContainer = 'iron-selector#chips';
 
-const numberedVideoClass = 'numbered-video';
-const videoNumberClass = 'video-number';
-
 export const selectors = {
-  numberedVideoClass,
-  videoNumberClass,
   contents,
   progressBar,
   membersOnlyBadge,

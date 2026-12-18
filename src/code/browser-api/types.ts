@@ -1,11 +1,10 @@
 import Tab = browser.tabs.Tab;
 import { BrowserEvents } from '../content/events';
-import { Filters, Options } from '../types';
+import { Filters } from '../types';
 
 export interface State {
   extensionIsEnabled: boolean | undefined;
   filters: Filters;
-  options: Options;
   minWatchedPercentage: number;
   videoCount: number | undefined;
   hiddenVideoCount: number | undefined;
