@@ -73,10 +73,20 @@ export default class Filter {
   }
 
   private async run() {
+    const urlAtStart = window.location.href;
     this.element.pageType = this.youTubePageType;
     console.info(`*** Running filter on ${this.element.pageType} ***`);
 
     const contents = await this.element.waitForAndGetAndSetContents();
+
+    const navigatedAwayWhileWaiting = window.location.href !== urlAtStart;
+    if (navigatedAwayWhileWaiting) {
+      console.info(`Navigated away from ${urlAtStart}, skipping filter run`);
+      this.element.contents = null;
+
+      return;
+    }
+
     const { videoElementTagName } = this.element;
     this.addNonPersistentContentsObserver(contents, videoElementTagName);
     this.addNonPersistentChipsListener();

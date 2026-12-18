@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - `Video Numbers` option
 
+### Fixed
+
+- Videos could get hidden on the history page, or another page, when navigating there before the previous page's videos had loaded
+
 ## [1.1.4] - 2026-06-20
 
 ### Fixed
